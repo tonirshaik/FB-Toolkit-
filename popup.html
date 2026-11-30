@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<style>
+body{width:300px;font-family:sans-serif;padding:14px;margin:0;font-size:14px}
+h3{margin:0 0 4px;font-size:16px}
+.s{color:#666;font-size:12px;margin:0 0 12px}
+.box{background:#f3f3f3;border-radius:8px;padding:8px 12px;margin-bottom:12px;display:flex;justify-content:space-between}
+label{display:block;font-size:12px;color:#666;margin-bottom:4px}
+input,select{width:100%;padding:6px;margin-bottom:12px;box-sizing:border-box}
+.bar{height:6px;background:#e5e5e5;border-radius:3px;margin-bottom:6px}
+.bar div{height:6px;background:#1877f2;border-radius:3px;width:0}
+.row{display:flex;gap:8px}
+button{flex:1;padding:8px;cursor:pointer}
+#go{background:#fde8e8;border:1px solid #e0a0a0;color:#a32d2d}
+#msg{font-size:12px;color:#666;margin:6px 0 10px}
+</style></head><body>
+<h3>ফ্রেন্ড রিকুয়েস্ট ক্লিনার</h3>
+<p class="s">facebook.com/friends/requests পেজ খোলা রেখে চালান</p>
+<div class="box"><span>পাওয়া গেছে</span><b id="found">-</b></div>
+<label>কতগুলো ডিলিট করবেন</label>
+<input id="limit" type="number" value="1000" min="1">
+<label>দুই ক্লিকের মাঝে বিরতি</label>
+<select id="speed">
+<option value="2,4">নিরাপদ (২-৪ সেকেন্ড)</option>
+<option value="1,2">দ্রুত (১-২ সেকেন্ড)</option>
+</select>
+<div class="bar"><div id="fill"></div></div>
+<div id="msg">অপেক্ষা</div>
+<div class="row"><button id="go">সব ডিলিট শুরু</button><button id="stop">থামান</button></div>
+<script src="popup.js"></script>
+</body></html>
