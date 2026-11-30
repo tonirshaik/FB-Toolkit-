@@ -2,7 +2,7 @@
   if (window.__frcLoaded) return;
   window.__frcLoaded = true;
 
-  const LABELS = ["delete", "delete request", "মুছুন", "মুছে ফেলুন", "অনুরোধ মুছুন", "অনুরোধ মুছে ফেলুন"];
+  const LABELS = ["delete", "delete request", "মুছুন", "মুছে ফেলুন", "অনুরোধ মুছুন", "অনুরোধ মুছে ফেলুন", "cancel request", "অনুরোধ বাতিল করুন", "অনুরোধ বাতিল"];
   const state = { running: false, done: 0, total: 0, found: 0, msg: "" };
   let stopFlag = false;
   const clicked = new WeakSet();
@@ -32,6 +32,9 @@
           break;
         }
         window.scrollTo(0, document.body.scrollHeight);
+        document.querySelectorAll('[role="dialog"] *').forEach((e) => {
+          if (e.scrollHeight > e.clientHeight + 20) e.scrollTop = e.scrollHeight;
+        });
         await sleep(2500);
         continue;
       }
