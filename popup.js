@@ -19,6 +19,7 @@ function send(m, cb) {
 function refresh() {
   send({ type: "status", mode: $("mode").value }, (s) => {
     $("found").textContent = s.found;
+    paintSt(s);
     const pct = s.total ? Math.round((s.done / s.total) * 100) : 0;
     $("fill").style.width = pct + "%";
     $("msg").textContent = s.running
@@ -55,6 +56,8 @@ $("stop").onclick = () => {
       void chrome.runtime.lastError;
     });
   });
+  stopping = true;
+  paintSt({ running: true, msg: "" });
   setTimeout(refresh, 300);
 };
 
@@ -127,3 +130,22 @@ KEYS.forEach((k) => {
   $(k).addEventListener("change", saveSt);
   $(k).addEventListener("input", saveSt);
 });
+
+let stopping = false;
+function paintSt(s) {
+  const box = $("st");
+  if (!s.running) stopping = false;
+  let col = "", txt = "";
+  if (s.running && stopping) { col = "#b26a00"; txt = "থামানো হচ্ছে…"; }
+  else if (s.running) { col = "#2e7d32"; txt = "চলছে"; }
+  else if (s.msg && s.msg.indexOf("থামানো") !== -1) { col = "#c62828"; txt = "থেমে গেছে"; }
+  else if (s.msg) { col = "#777"; txt = "শেষ"; }
+  if (!txt) { box.style.display = "none"; }
+  else {
+    box.style.display = "flex";
+    $("dot").style.background = col;
+    $("stt").style.color = col;
+    $("stt").textContent = txt;
+  }
+  $("stop").textContent = s.running && stopping ? "থামানো হচ্ছে…" : "থামান";
+}
