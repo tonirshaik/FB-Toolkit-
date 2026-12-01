@@ -41,7 +41,8 @@
     const bottom = tb ? tb.getBoundingClientRect().top - 4 : 1e9;
     const inZone = (e) => {
       const q = e.getBoundingClientRect();
-      return q.top >= top && q.bottom <= bottom;
+      const c = q.top + q.height / 2;
+      return c >= top && c <= bottom;
     };
     const noise = /^(\d{1,2}:\d{2}(\s?[ap]m)?|sent.*|seen.*|delivered.*|.*\bago|today|yesterday|\d{1,2}\/\d{1,2}\/\d{2,4}.*)$/i;
     const texts = [...sc.querySelectorAll('[dir="auto"]')].filter((e) => {
@@ -52,8 +53,10 @@
     });
     const pics = [...sc.querySelectorAll("img, svg")].filter((e) => {
       if (tried.has(e) || !visible(e) || !inZone(e)) return false;
-      if (e.closest('[role="button"], button, a')) return false;
       const q = e.getBoundingClientRect();
+      const isPhoto = e.tagName.toLowerCase() === "img" && q.width >= 80 && q.height >= 60;
+      if (isPhoto) return true;
+      if (e.closest('[role="button"], button, a')) return false;
       return q.width >= 28 && q.height >= 28 && q.width <= 500;
     });
     return [...texts, ...pics].sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top);
