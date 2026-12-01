@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <style>
 body{width:300px;font-family:sans-serif;padding:14px;margin:0;font-size:14px}
 h3{margin:0 0 4px;font-size:16px}
@@ -14,38 +14,38 @@ button{flex:1;padding:8px;cursor:pointer}
 #go{background:#fde8e8;border:1px solid #e0a0a0;color:#a32d2d}
 #msg{font-size:12px;color:#666;margin:6px 0 10px}
 </style></head><body>
-<div id="top" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #e5e5e5"><b>এক্সটেনশন</b><span style="display:flex;align-items:center;gap:8px"><span id="pwt" style="font-size:13px"></span><button id="pw" type="button" style="flex:none;width:38px;height:22px;border-radius:11px;border:none;padding:0;position:relative;cursor:pointer"><span id="knob" style="position:absolute;top:2px;width:18px;height:18px;border-radius:50%;background:#fff"></span></button></span></div>
+<div id="top" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #e5e5e5"><b>Extension</b><span style="display:flex;align-items:center;gap:8px"><span id="pwt" style="font-size:13px"></span><button id="pw" type="button" style="flex:none;width:38px;height:22px;border-radius:11px;border:none;padding:0;position:relative;cursor:pointer"><span id="knob" style="position:absolute;top:2px;width:18px;height:18px;border-radius:50%;background:#fff"></span></button></span></div>
 <div id="main">
-<h3>ফ্রেন্ড রিকুয়েস্ট ক্লিনার</h3>
-<p class="s" id="sub">facebook.com/friends/requests পেজ খোলা রেখে চালান</p>
-<label>কোন কাজ করবেন</label>
+<h3>Friend Request Cleaner</h3>
+<p class="s" id="sub">Keep facebook.com/friends/requests open while running</p>
+<label>What do you want to do</label>
 <select id="mode">
-<option value="sent">পাঠানো রিকুয়েস্ট ক্যানসেল</option>
-<option value="received">পাওয়া রিকুয়েস্ট ডিলিট</option>
-<option value="chat">মেসেঞ্জার চ্যাট ডিলিট</option>
-<option value="msgs">খোলা চ্যাটের মেসেজ ডিলিট</option>
+<option value="sent">Cancel sent requests</option>
+<option value="received">Delete received requests</option>
+<option value="chat">Delete Messenger chats</option>
+<option value="msgs">Delete messages in open chat</option>
 </select>
-<div class="box"><span>পাওয়া গেছে</span><b id="found">-</b></div>
-<div id="howwrap" style="display:none"><label>কীভাবে মুছবেন</label>
+<div class="box"><span>Found</span><b id="found">-</b></div>
+<div id="howwrap" style="display:none"><label>How to delete</label>
 <select id="how">
-<option value="remove">শুধু আমার দিক থেকে (Remove for you)</option>
-<option value="unsend">সবার জন্য আনসেন্ড (শুধু আমার পাঠানো)</option>
+<option value="remove">Only for me (Remove for you)</option>
+<option value="unsend">Unsend for everyone (only my sent messages)</option>
 </select></div>
-<div id="excl" style="display:none"><label>বাদ থাকবে (নাম, কমা দিয়ে)</label>
+<div id="excl" style="display:none"><label>Exclude (names, comma-separated)</label>
 <input id="exclude" type="text" value="Tonir, Wow"></div>
-<label id="limitlbl">কতগুলো ক্যানসেল করবেন</label>
+<label id="limitlbl">How many to cancel</label>
 <input id="limit" type="number" value="1000" min="1">
-<label>দুই ক্লিকের মাঝে বিরতি</label>
+<label>Delay between clicks</label>
 <select id="speed">
-<option value="2,4">নিরাপদ (২-৪ সেকেন্ড)</option>
-<option value="1,2">দ্রুত (১-২ সেকেন্ড)</option>
-<option value="0,0">ইনস্ট্যান্ট (বিরতি ছাড়া)</option>
+<option value="2,4">Safe (2-4 seconds)</option>
+<option value="1,2">Fast (1-2 seconds)</option>
+<option value="0,0">Instant (no delay)</option>
 </select>
-<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><input id="scroll" type="checkbox" checked style="width:auto;margin:0"><span>অটো স্ক্রল</span></div>
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><input id="scroll" type="checkbox" checked style="width:auto;margin:0"><span>Auto scroll</span></div>
 <div id="st" style="display:none;align-items:center;gap:6px;margin-bottom:8px"><span id="dot" style="width:10px;height:10px;border-radius:50%;display:inline-block"></span><b id="stt" style="font-size:13px"></b></div>
 <div class="bar"><div id="fill"></div></div>
-<div id="msg">অপেক্ষা</div>
-<div class="row"><button id="go">সব ডিলিট শুরু</button><button id="stop">থামান</button></div>
+<div id="msg">Waiting</div>
+<div class="row"><button id="go">Start deleting all</button><button id="stop">Stop</button></div>
 </div>
 <script src="popup.js"></script>
 </body></html>

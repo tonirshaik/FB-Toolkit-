@@ -116,7 +116,7 @@
       state.found = list.length;
       if (list.length === 0) {
         empty++;
-        if (empty > 4) { state.msg = "আর কোনো চ্যাট পাওয়া যায়নি"; break; }
+        if (empty > 4) { state.msg = "No more chats found"; break; }
         scrollAll();
         await sleep(2500);
         continue;
@@ -132,12 +132,12 @@
       } else {
         skipped.add(h);
         fails++;
-        if (fails >= 5) { state.msg = "৫ বার ধরে ডিলিট হয়নি, থামানো হয়েছে"; break; }
+        if (fails >= 5) { state.msg = "Delete failed 5 times in a row, stopped"; break; }
       }
       if (autoScroll && list.length < 5) scrollAll();
       await sleep((minS + Math.random() * (maxS - minS)) * 1000);
     }
-    if (!state.msg) state.msg = stopFlag ? "থামানো হয়েছে" : "শেষ";
+    if (!state.msg) state.msg = stopFlag ? "Stopped" : "Done";
     state.running = false;
   }
 

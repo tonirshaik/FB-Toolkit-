@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 let tabId = null;
 function verb() {
-  return $("mode").value === "sent" ? "ক্যানসেল" : "ডিলিট";
+  return $("mode").value === "sent" ? "cancelled" : "deleted";
 }
 
 function send(m, cb) {
@@ -9,7 +9,7 @@ function send(m, cb) {
   if ($("mode").value === "msgs") m = { ...m, type: "msgs-" + m.type, how: $("how").value };
   chrome.tabs.sendMessage(tabId, m, (res) => {
     if (chrome.runtime.lastError || !res) {
-      $("msg").textContent = "Facebook পেজটি রিফ্রেশ (F5) করে আবার খুলুন";
+      $("msg").textContent = "Refresh the Facebook page (F5) and reopen this popup";
       return;
     }
     cb && cb(res);
@@ -23,10 +23,10 @@ function refresh() {
     const pct = s.total ? Math.round((s.done / s.total) * 100) : 0;
     $("fill").style.width = pct + "%";
     $("msg").textContent = s.running
-      ? s.done + " / " + s.total + " " + verb() + " হয়েছে"
+      ? s.done + " / " + s.total + " " + verb()
       : s.msg
-      ? s.msg + " (" + s.done + " টি " + verb() + ")"
-      : "অপেক্ষা";
+      ? s.msg + " (" + s.done + " " + verb() + ")"
+      : "Waiting";
   });
 }
 
@@ -40,12 +40,12 @@ $("go").onclick = () => {
   const limit = parseInt($("limit").value, 10) || 1;
   const [min, max] = $("speed").value.split(",").map(Number);
   const q = $("mode").value === "sent"
-    ? limit + " টি পাঠানো ফ্রেন্ড রিকুয়েস্ট ক্যানসেল হবে। নিশ্চিত?"
+    ? "Cancel " + limit + " sent friend requests. Are you sure?"
     : $("mode").value === "chat"
-    ? "বাদ দেওয়া চ্যাট ছাড়া সব চ্যাট (সর্বোচ্চ " + limit + " টি) স্থায়ীভাবে ডিলিট হবে, ফেরত আসবে না। নিশ্চিত?"
-    : limit + " টি ফ্রেন্ড রিকুয়েস্ট ডিলিট হবে। নিশ্চিত?";
+    ? "All chats except excluded ones (up to " + limit + ") will be permanently deleted and cannot be restored. Are you sure?"
+    : "Delete " + limit + " friend requests. Are you sure?";
   const q2 = $("mode").value === "msgs"
-    ? "খোলা চ্যাটের সর্বোচ্চ " + limit + " টি মেসেজ " + ($("how").value === "unsend" ? "সবার জন্য আনসেন্ড হবে, ফেরত আসবে না" : "আপনার দিক থেকে মুছবে") + "। নিশ্চিত?"
+    ? "Up to " + limit + " messages in the open chat will be " + ($("how").value === "unsend" ? "unsent for everyone and cannot be restored" : "removed for you") + ". Are you sure?"
     : q;
   if ($("mode").value !== "msgs" && !confirm(q2)) return;
   send({ type: "start", limit, min, max, mode: $("mode").value, scroll: $("scroll").checked }, refresh);
@@ -63,8 +63,8 @@ $("stop").onclick = () => {
 
 function applyMode() {
   const sent = $("mode").value === "sent";
-  $("limitlbl").textContent = sent ? "কতগুলো ক্যানসেল করবেন" : "কতগুলো ডিলিট করবেন";
-  $("go").textContent = sent ? "সব ক্যানসেল শুরু" : "সব ডিলিট শুরু";
+  $("limitlbl").textContent = sent ? "How many to cancel" : "How many to delete";
+  $("go").textContent = sent ? "Start cancelling all" : "Start deleting all";
 }
 $("mode").onchange = () => { applyMode(); refresh(); };
 applyMode();
@@ -73,11 +73,11 @@ function applyChat() {
   const chat = $("mode").value === "chat";
   $("excl").style.display = chat ? "block" : "none";
   $("sub").textContent = chat
-    ? "facebook.com/messages বা messenger.com খোলা রেখে চালান"
-    : "facebook.com/friends/requests পেজ খোলা রেখে চালান";
+    ? "Keep facebook.com/messages or messenger.com open while running"
+    : "Keep facebook.com/friends/requests open while running";
   if (chat) {
-    $("limitlbl").textContent = "কতগুলো চ্যাট ডিলিট করবেন";
-    $("go").textContent = "সব চ্যাট ডিলিট শুরু";
+    $("limitlbl").textContent = "How many chats to delete";
+    $("go").textContent = "Start deleting all chats";
   }
 }
 $("mode").addEventListener("change", applyChat);
@@ -87,9 +87,9 @@ function applyMsgs() {
   const msgs = $("mode").value === "msgs";
   $("howwrap").style.display = msgs ? "block" : "none";
   if (msgs) {
-    $("sub").textContent = "যে চ্যাটের মেসেজ মুছবেন সেটা খোলা রেখে চালান";
-    $("limitlbl").textContent = "কতগুলো মেসেজ মুছবেন";
-    $("go").textContent = "সব মেসেজ ডিলিট শুরু";
+    $("sub").textContent = "Keep the chat you want to clear open while running";
+    $("limitlbl").textContent = "How many messages to delete";
+    $("go").textContent = "Start deleting all messages";
   }
 }
 $("mode").addEventListener("change", () => { applyMsgs(); refresh(); });
@@ -136,10 +136,10 @@ function paintSt(s) {
   const box = $("st");
   if (!s.running) stopping = false;
   let col = "", txt = "";
-  if (s.running && stopping) { col = "#b26a00"; txt = "থামানো হচ্ছে…"; }
-  else if (s.running) { col = "#2e7d32"; txt = "চলছে"; }
-  else if (s.msg && s.msg.indexOf("থামানো") !== -1) { col = "#c62828"; txt = "থেমে গেছে"; }
-  else if (s.msg) { col = "#777"; txt = "শেষ"; }
+  if (s.running && stopping) { col = "#b26a00"; txt = "Stopping…"; }
+  else if (s.running) { col = "#2e7d32"; txt = "Running"; }
+  else if (s.msg && s.msg.indexOf("Stopped") !== -1) { col = "#c62828"; txt = "Stopped"; }
+  else if (s.msg) { col = "#777"; txt = "Done"; }
   if (!txt) { box.style.display = "none"; }
   else {
     box.style.display = "flex";
@@ -147,7 +147,7 @@ function paintSt(s) {
     $("stt").style.color = col;
     $("stt").textContent = txt;
   }
-  $("stop").textContent = s.running && stopping ? "থামানো হচ্ছে…" : "থামান";
+  $("stop").textContent = s.running && stopping ? "Stopping…" : "Stop";
 }
 
 let powerOn = true;
@@ -156,7 +156,7 @@ function paintPower() {
   $("pw").style.background = powerOn ? "#2e7d32" : "#bbb";
   $("knob").style.left = powerOn ? "auto" : "2px";
   $("knob").style.right = powerOn ? "2px" : "auto";
-  $("pwt").textContent = powerOn ? "চালু" : "বন্ধ";
+  $("pwt").textContent = powerOn ? "On" : "Off";
   $("pwt").style.color = powerOn ? "#2e7d32" : "#888";
   $("main").style.opacity = powerOn ? "1" : "0.45";
   $("main").style.pointerEvents = powerOn ? "auto" : "none";

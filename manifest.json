@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "ফ্রেন্ড রিকুয়েস্ট ক্লিনার",
+  "name": "Friend Request Cleaner",
   "version": "1.0",
-  "description": "নিজের Facebook অ্যাকাউন্টের ফ্রেন্ড রিকুয়েস্ট একসাথে ডিলিট করুন",
+  "description": "Bulk delete friend requests on your own Facebook account",
   "action": { "default_popup": "popup.html" },
   "permissions": ["activeTab"],
   "content_scripts": [

@@ -90,7 +90,7 @@
       if (q.width < 8 || q.width > 80 || q.height < 8) return false;
       return Math.abs(q.top + q.height / 2 - cy) <= Math.max(30, r.height / 2 + 10);
     });
-    lastLabels = band.map((x) => (x.getAttribute("aria-label") || "নামহীন").trim()).slice(0, 8).join(" | ");
+    lastLabels = band.map((x) => (x.getAttribute("aria-label") || "unnamed").trim()).slice(0, 8).join(" | ");
     const named = band.find((x) => MORELBL.test((x.getAttribute("aria-label") || "").trim()));
     if (named) return named;
     const rest = band.filter(
@@ -180,7 +180,7 @@
       item = rem || uns;
       viaUnsend = !rem && !!uns;
     }
-    if (!item) { lastLabels = "মেনু: " + (items.map(firstLine).join(" | ") || "খালি"); esc(); return "fail"; }
+    if (!item) { lastLabels = "Menu: " + (items.map(firstLine).join(" | ") || "empty"); esc(); return "fail"; }
     item.click();
 
     const d = await waitFor(() => {
@@ -239,7 +239,7 @@
       state.found = list.length;
       if (list.length === 0) {
         empty++;
-        if (!autoScroll || empty > 4) { state.msg = "আর কোনো মেসেজ পাওয়া যায়নি"; break; }
+        if (!autoScroll || empty > 4) { state.msg = "No more messages found"; break; }
         scrollUp();
         await sleep(2500);
         continue;
@@ -249,7 +249,7 @@
       try { r = await deleteOne(list[0]); } catch (e) { r = "fail"; }
       if (r === "skip") {
         skips++;
-        if (skips > 15) { state.msg = "মেনু বোতাম পাওয়া যায়নি। কাছের বোতাম: " + (lastLabels || "কিছুই নেই"); break; }
+        if (skips > 15) { state.msg = "Menu button not found. Nearby buttons: " + (lastLabels || "none"); break; }
         await sleep(400);
       } else {
         skips = 0;
@@ -260,12 +260,12 @@
         await sleep((minS + Math.random() * (maxS - minS)) * 1000);
       } else if (r === "fail") {
         fails++;
-        if (fails >= 5) { state.msg = "৫ বার ডিলিট হয়নি। " + lastLabels; break; }
+        if (fails >= 5) { state.msg = "Delete failed 5 times. " + lastLabels; break; }
         await sleep(800);
       }
       if (autoScroll && list.length < 5) scrollUp();
     }
-    if (!state.msg) state.msg = stopFlag ? "থামানো হয়েছে" : "শেষ";
+    if (!state.msg) state.msg = stopFlag ? "Stopped" : "Done";
     state.running = false;
   }
 

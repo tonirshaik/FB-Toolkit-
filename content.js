@@ -43,7 +43,7 @@
       if (list.length === 0) {
         emptyTries++;
         if (emptyTries > 4) {
-          state.msg = "আর কোনো রিকুয়েস্ট পাওয়া যায়নি";
+          state.msg = "No more requests found";
           break;
         }
         scrollAll();
@@ -61,7 +61,7 @@
       if (autoScroll) scrollAll();
       await sleep((minS + Math.random() * (maxS - minS)) * 1000);
     }
-    if (!state.msg) state.msg = stopFlag ? "থামানো হয়েছে" : "শেষ";
+    if (!state.msg) state.msg = stopFlag ? "Stopped" : "Done";
     state.running = false;
   }
 
