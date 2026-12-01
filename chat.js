@@ -2,7 +2,7 @@
   if (window.__fbChatLoaded) return;
   window.__fbChatLoaded = true;
 
-  const ROW_SEL = 'a[href*="/messages/t/"], a[href*="/messages/e2ee/t/"]';
+  const ROW_SEL = 'a[href*="/t/"]';
   const OPT_RE = /more options|options for|menu|আরও|বিকল্প|মেনু/i;
   const DEL_LABELS = ["delete chat", "delete", "চ্যাট মুছুন", "চ্যাট ডিলিট করুন", "মুছুন", "মুছে ফেলুন", "ডিলিট"];
   const state = { running: false, done: 0, total: 0, found: 0, msg: "" };

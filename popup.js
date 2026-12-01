@@ -59,7 +59,7 @@ function applyChat() {
   const chat = $("mode").value === "chat";
   $("excl").style.display = chat ? "block" : "none";
   $("sub").textContent = chat
-    ? "facebook.com/messages পেজ খোলা রেখে চালান"
+    ? "facebook.com/messages বা messenger.com খোলা রেখে চালান"
     : "facebook.com/friends/requests পেজ খোলা রেখে চালান";
   if (chat) {
     $("limitlbl").textContent = "কতগুলো চ্যাট ডিলিট করবেন";
