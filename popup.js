@@ -5,6 +5,7 @@ function verb() {
 }
 
 function send(m, cb) {
+  if ($("mode").value === "chat") m = { ...m, type: "chat-" + m.type, exclude: $("exclude").value };
   chrome.tabs.sendMessage(tabId, m, (res) => {
     if (chrome.runtime.lastError || !res) {
       $("msg").textContent = "Facebook পেজটি রিফ্রেশ (F5) করে আবার খুলুন";
@@ -38,6 +39,8 @@ $("go").onclick = () => {
   const [min, max] = $("speed").value.split(",").map(Number);
   const q = $("mode").value === "sent"
     ? limit + " টি পাঠানো ফ্রেন্ড রিকুয়েস্ট ক্যানসেল হবে। নিশ্চিত?"
+    : $("mode").value === "chat"
+    ? "বাদ দেওয়া চ্যাট ছাড়া সব চ্যাট (সর্বোচ্চ " + limit + " টি) স্থায়ীভাবে ডিলিট হবে, ফেরত আসবে না। নিশ্চিত?"
     : limit + " টি ফ্রেন্ড রিকুয়েস্ট ডিলিট হবে। নিশ্চিত?";
   if (!confirm(q)) return;
   send({ type: "start", limit, min, max, mode: $("mode").value, scroll: $("scroll").checked }, refresh);
@@ -51,3 +54,17 @@ function applyMode() {
 }
 $("mode").onchange = () => { applyMode(); refresh(); };
 applyMode();
+
+function applyChat() {
+  const chat = $("mode").value === "chat";
+  $("excl").style.display = chat ? "block" : "none";
+  $("sub").textContent = chat
+    ? "facebook.com/messages পেজ খোলা রেখে চালান"
+    : "facebook.com/friends/requests পেজ খোলা রেখে চালান";
+  if (chat) {
+    $("limitlbl").textContent = "কতগুলো চ্যাট ডিলিট করবেন";
+    $("go").textContent = "সব চ্যাট ডিলিট শুরু";
+  }
+}
+$("mode").addEventListener("change", applyChat);
+applyChat();
