@@ -21,8 +21,14 @@ button{flex:1;padding:8px;cursor:pointer}
 <option value="sent">পাঠানো রিকুয়েস্ট ক্যানসেল</option>
 <option value="received">পাওয়া রিকুয়েস্ট ডিলিট</option>
 <option value="chat">মেসেঞ্জার চ্যাট ডিলিট</option>
+<option value="msgs">খোলা চ্যাটের মেসেজ ডিলিট</option>
 </select>
 <div class="box"><span>পাওয়া গেছে</span><b id="found">-</b></div>
+<div id="howwrap" style="display:none"><label>কীভাবে মুছবেন</label>
+<select id="how">
+<option value="remove">শুধু আমার দিক থেকে (Remove for you)</option>
+<option value="unsend">সবার জন্য আনসেন্ড (শুধু আমার পাঠানো)</option>
+</select></div>
 <div id="excl" style="display:none"><label>বাদ থাকবে (নাম, কমা দিয়ে)</label>
 <input id="exclude" type="text" value="Tonir, Wow"></div>
 <label id="limitlbl">কতগুলো ক্যানসেল করবেন</label>
