@@ -17,7 +17,19 @@
     });
   }
 
-  async function run(limit, minS, maxS, mode) {
+  let autoScroll = true;
+  function scrollAll() {
+    window.scrollTo(0, document.body.scrollHeight);
+    document.querySelectorAll("*").forEach((e) => {
+      if (e.scrollHeight > e.clientHeight + 20) {
+        const o = getComputedStyle(e).overflowY;
+        if (o === "auto" || o === "scroll" || o === "overlay") e.scrollTop = e.scrollHeight;
+      }
+    });
+  }
+
+  async function run(limit, minS, maxS, mode, scroll) {
+    autoScroll = scroll !== false;
     activeLabels = mode === "sent" ? LABELS_CANCEL : LABELS_DELETE;
     state.running = true;
     state.done = 0;
@@ -34,7 +46,7 @@
           state.msg = "আর কোনো রিকুয়েস্ট পাওয়া যায়নি";
           break;
         }
-        window.scrollTo(0, document.body.scrollHeight);
+        scrollAll();
         document.querySelectorAll('[role="dialog"] *').forEach((e) => {
           if (e.scrollHeight > e.clientHeight + 20) e.scrollTop = e.scrollHeight;
         });
@@ -46,6 +58,7 @@
       clicked.add(btn);
       btn.click();
       state.done++;
+      if (autoScroll) scrollAll();
       await sleep((minS + Math.random() * (maxS - minS)) * 1000);
     }
     if (!state.msg) state.msg = stopFlag ? "থামানো হয়েছে" : "শেষ";
@@ -60,7 +73,7 @@
       }
       reply({ ...state });
     } else if (m.type === "start") {
-      if (!state.running) run(m.limit, m.min, m.max, m.mode);
+      if (!state.running) run(m.limit, m.min, m.max, m.mode, m.scroll);
       reply({ ok: true });
     } else if (m.type === "stop") {
       stopFlag = true;

@@ -40,7 +40,7 @@ $("go").onclick = () => {
     ? limit + " টি পাঠানো ফ্রেন্ড রিকুয়েস্ট ক্যানসেল হবে। নিশ্চিত?"
     : limit + " টি ফ্রেন্ড রিকুয়েস্ট ডিলিট হবে। নিশ্চিত?";
   if (!confirm(q)) return;
-  send({ type: "start", limit, min, max, mode: $("mode").value }, refresh);
+  send({ type: "start", limit, min, max, mode: $("mode").value, scroll: $("scroll").checked }, refresh);
 };
 $("stop").onclick = () => send({ type: "stop" }, refresh);
 
