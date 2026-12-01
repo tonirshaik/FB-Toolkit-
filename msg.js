@@ -6,7 +6,7 @@
   const REMOVE_ITEMS = ["remove", "remove message", "মুছুন", "সরান", "সরিয়ে ফেলুন", "রিমুভ"];
   const UNSEND_ITEMS = ["unsend", "unsend message", "আনসেন্ড", "আনসেন্ড করুন"];
   const CONFIRM = ["remove", "unsend", "delete", "মুছুন", "সরান", "আনসেন্ড", "আনসেন্ড করুন", "ডিলিট", "মুছে ফেলুন", "রিমুভ"];
-  const KEYS_REMOVE = ["remove for you", "আপনার জন্য", "আপনার কাছ থেকে"];
+  const KEYS_REMOVE = ["remove for you", "unsend for you", "for you", "আপনার জন্য", "আপনার কাছ থেকে"];
   const KEYS_UNSEND = ["unsend for everyone", "everyone", "সবার জন্য", "সবার"];
   const state = { running: false, done: 0, total: 0, found: 0, msg: "" };
   let stopFlag = false;
@@ -98,6 +98,14 @@
   }
 
   function esc() {
+    const dl0 = [...document.querySelectorAll('[role="dialog"]')];
+    const d0 = dl0[dl0.length - 1];
+    if (d0) {
+      const c0 = [...d0.querySelectorAll('[role="button"], button')].find((e) =>
+        ["cancel", "বাতিল", "বাতিল করুন", "close", "বন্ধ করুন"].includes(firstLine(e))
+      );
+      if (c0) c0.click();
+    }
     const ev = { key: "Escape", keyCode: 27, bubbles: true };
     document.dispatchEvent(new KeyboardEvent("keydown", ev));
     if (document.activeElement) document.activeElement.dispatchEvent(new KeyboardEvent("keydown", ev));
@@ -112,7 +120,16 @@
     });
   }
 
-  const radioText = (r) => ((r.closest("label") || r.parentElement || r).innerText || "").toLowerCase();
+  function radioBlock(r) {
+    let e = r;
+    while (e.parentElement) {
+      const p = e.parentElement;
+      if (p.querySelectorAll('[role="radio"], input[type="radio"]').length > 1) break;
+      e = p;
+    }
+    return e;
+  }
+  const radioText = (r) => (radioBlock(r).innerText || "").toLowerCase();
 
   async function deleteOne(row) {
     tried.add(row);
@@ -187,6 +204,7 @@
     let empty = 0;
     let fails = 0;
     let skips = 0;
+    esc();
     while (!stopFlag && state.done < limit) {
       const list = candidates();
       state.found = list.length;
