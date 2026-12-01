@@ -47,7 +47,7 @@ $("go").onclick = () => {
   const q2 = $("mode").value === "msgs"
     ? "খোলা চ্যাটের সর্বোচ্চ " + limit + " টি মেসেজ " + ($("how").value === "unsend" ? "সবার জন্য আনসেন্ড হবে, ফেরত আসবে না" : "আপনার দিক থেকে মুছবে") + "। নিশ্চিত?"
     : q;
-  if (!confirm(q2)) return;
+  if ($("mode").value !== "msgs" && !confirm(q2)) return;
   send({ type: "start", limit, min, max, mode: $("mode").value, scroll: $("scroll").checked }, refresh);
 };
 $("stop").onclick = () => {
