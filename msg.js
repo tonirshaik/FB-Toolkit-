@@ -76,7 +76,7 @@
   }
 
   let lastLabels = "";
-  const SKIPLBL = /react|reply|emoji|like|forward|sticker|gif|সাড়া|রিঅ্যাক্ট|উত্তর|রিপ্লাই|ফরওয়ার্ড/i;
+  const SKIPLBL = /voice|record|clip|mic|send|ভয়েস|রেকর্ড|মাইক|পাঠান|react|reply|emoji|like|forward|sticker|gif|সাড়া|রিঅ্যাক্ট|উত্তর|রিপ্লাই|ফরওয়ার্ড/i;
   const MORELBL = /^(more|more options|see more|options|আরও|আরো|আরও বিকল্প|বিকল্প)$/i;
 
   function moreBtn(el) {
@@ -88,6 +88,8 @@
       if (!visible(x)) return false;
       const q = x.getBoundingClientRect();
       if (q.width < 8 || q.width > 80 || q.height < 8) return false;
+      const tbx = document.querySelector('[contenteditable="true"]');
+      if (tbx && q.top + q.height / 2 > tbx.getBoundingClientRect().top - 4) return false;
       return Math.abs(q.top + q.height / 2 - cy) <= Math.max(30, r.height / 2 + 10);
     });
     lastLabels = band.map((x) => (x.getAttribute("aria-label") || "unnamed").trim()).slice(0, 8).join(" | ");
