@@ -18,30 +18,45 @@
   const visible = (e) => e.offsetParent !== null;
   const firstLine = (e) => ((e.innerText || "").split("\n")[0] || "").trim().toLowerCase();
 
+  function chatPane() {
+    const tb = document.querySelector('[role="textbox"][contenteditable="true"]') || document.querySelector('[contenteditable="true"]');
+    if (!tb) return null;
+    let e = tb.parentElement;
+    while (e && e !== document.body) {
+      if (e.clientHeight > 400 && e.clientWidth > 300 && !e.querySelector('a[href*="/t/"]')) return e;
+      e = e.parentElement;
+    }
+    return null;
+  }
+
   function findScroller() {
-    let best = null, bh = 0;
-    root().querySelectorAll("*").forEach((e) => {
-      if (e.scrollHeight > e.clientHeight + 50 && e.clientWidth > 250) {
-        const o = getComputedStyle(e).overflowY;
-        if ((o === "auto" || o === "scroll" || o === "overlay") && !e.querySelector('a[href*="/t/"]') && e.scrollHeight > bh) {
-          best = e;
-          bh = e.scrollHeight;
-        }
-      }
-    });
-    return best;
+    return chatPane();
   }
 
   function candidates() {
-    const sc = findScroller();
+    const sc = chatPane();
     if (!sc) return [];
-    const texts = [...sc.querySelectorAll('[dir="auto"]')].filter(
-      (e) => !tried.has(e) && visible(e) && (e.innerText || "").trim() && !e.querySelector('[dir="auto"]')
-    );
-    const imgs = [...sc.querySelectorAll("img")].filter(
-      (e) => !tried.has(e) && visible(e) && e.clientWidth >= 100 && e.clientHeight >= 60
-    );
-    return [...texts, ...imgs].sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top);
+    const tb = document.querySelector('[contenteditable="true"]');
+    const top = sc.getBoundingClientRect().top + 70;
+    const bottom = tb ? tb.getBoundingClientRect().top - 4 : 1e9;
+    const inZone = (e) => {
+      const q = e.getBoundingClientRect();
+      return q.top >= top && q.bottom <= bottom;
+    };
+    const noise = /^(\d{1,2}:\d{2}(\s?[ap]m)?|sent.*|seen.*|delivered.*|.*\bago|today|yesterday|\d{1,2}\/\d{1,2}\/\d{2,4}.*)$/i;
+    const texts = [...sc.querySelectorAll('[dir="auto"]')].filter((e) => {
+      if (tried.has(e) || !visible(e) || !inZone(e)) return false;
+      if (e.querySelector('[dir="auto"], a') || e.closest("a")) return false;
+      const x = (e.innerText || "").trim();
+      return x && !noise.test(x) && !/end-to-end|encrypt/i.test(x);
+    });
+    const pics = [...sc.querySelectorAll("img, svg")].filter((e) => {
+      if (tried.has(e) || !visible(e) || !inZone(e)) return false;
+      if (e.closest('[role="button"], button, a')) return false;
+      const q = e.getBoundingClientRect();
+      return q.width >= 28 && q.height >= 28 && q.width <= 500;
+    });
+    return [...texts, ...pics].sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top);
   }
 
   function hover(el) {
