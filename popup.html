@@ -27,6 +27,7 @@ button{flex:1;padding:10px;cursor:pointer;border-radius:10px;border:1px solid #2
 <option value="received">Delete received requests</option>
 <option value="chat">Delete Messenger chats</option>
 <option value="msgs">Delete messages in open chat</option>
+<option value="add">Send friend requests (by mutual friends)</option>
 </select>
 <div class="box"><span>Found</span><b id="found">-</b></div>
 <div id="howwrap" style="display:none"><label>How to delete</label>
@@ -36,6 +37,8 @@ button{flex:1;padding:10px;cursor:pointer;border-radius:10px;border:1px solid #2
 </select></div>
 <div id="excl" style="display:none"><label>Exclude (names, comma-separated)</label>
 <input id="exclude" type="text" value="Tonir, Wow"></div>
+<div id="mutualwrap" style="display:none"><label>Minimum mutual friends</label>
+<input id="mutual" type="number" value="200" min="1"></div>
 <label id="limitlbl">How many to cancel</label>
 <input id="limit" type="number" value="1000" min="1">
 <label>Delay between clicks</label>
@@ -43,6 +46,7 @@ button{flex:1;padding:10px;cursor:pointer;border-radius:10px;border:1px solid #2
 <option value="2,4">Safe (2-4 seconds)</option>
 <option value="1,2">Fast (1-2 seconds)</option>
 <option value="0,0">Instant (no delay)</option>
+<option value="4,8" hidden disabled>Safe (4-8 seconds)</option>
 </select>
 <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><input id="scroll" type="checkbox" checked style="width:auto;margin:0"><span>Auto scroll</span></div>
 <div id="st" style="display:none;align-items:center;gap:6px;margin-bottom:8px"><span id="dot" style="width:10px;height:10px;border-radius:50%;display:inline-block"></span><b id="stt" style="font-size:13px"></b></div>

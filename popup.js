@@ -1,12 +1,14 @@
 const $ = (id) => document.getElementById(id);
 let tabId = null;
 function verb() {
-  return $("mode").value === "sent" ? "cancelled" : "deleted";
+  const m = $("mode").value;
+  return m === "sent" ? "cancelled" : m === "add" ? "sent" : "deleted";
 }
 
 function send(m, cb) {
   if ($("mode").value === "chat") m = { ...m, type: "chat-" + m.type, exclude: $("exclude").value };
   if ($("mode").value === "msgs") m = { ...m, type: "msgs-" + m.type, how: $("how").value };
+  if ($("mode").value === "add") m = { ...m, type: "add-" + m.type, minMutual: $("mutual").value };
   chrome.tabs.sendMessage(tabId, m, (res) => {
     if (chrome.runtime.lastError || !res) {
       $("msg").textContent = "Refresh the Facebook page (F5) and reopen this popup";
@@ -43,6 +45,8 @@ $("go").onclick = () => {
     ? "Cancel " + limit + " sent friend requests. Are you sure?"
     : $("mode").value === "chat"
     ? "All chats except excluded ones (up to " + limit + ") will be permanently deleted and cannot be restored. Are you sure?"
+    : $("mode").value === "add"
+    ? "Send up to " + limit + " friend requests to people with " + $("mutual").value + "+ mutual friends. Are you sure?"
     : "Delete " + limit + " friend requests. Are you sure?";
   const q2 = $("mode").value === "msgs"
     ? "Up to " + limit + " messages in the open chat will be " + ($("how").value === "unsend" ? "unsent for everyone and cannot be restored" : "removed for you") + ". Are you sure?"
@@ -51,7 +55,7 @@ $("go").onclick = () => {
   send({ type: "start", limit, min, max, mode: $("mode").value, scroll: $("scroll").checked }, refresh);
 };
 $("stop").onclick = () => {
-  ["stop", "chat-stop", "msgs-stop"].forEach((ty) => {
+  ["stop", "chat-stop", "msgs-stop", "add-stop"].forEach((ty) => {
     chrome.tabs.sendMessage(tabId, { type: ty }, () => {
       void chrome.runtime.lastError;
     });
@@ -103,7 +107,7 @@ function applySpeed() {
 }
 $("mode").addEventListener("change", applySpeed);
 
-const KEYS = ["mode", "how", "exclude", "limit", "speed", "scroll"];
+const KEYS = ["mode", "how", "exclude", "limit", "speed", "scroll", "mutual"];
 function saveSt() {
   try {
     const o = {};
@@ -165,7 +169,7 @@ $("pw").onclick = () => {
   powerOn = !powerOn;
   try { localStorage.setItem("frc_on", powerOn ? "1" : "0"); } catch (e) {}
   if (!powerOn) {
-    ["stop", "chat-stop", "msgs-stop"].forEach((ty) => {
+    ["stop", "chat-stop", "msgs-stop", "add-stop"].forEach((ty) => {
       chrome.tabs.sendMessage(tabId, { type: ty }, () => {
         void chrome.runtime.lastError;
       });
@@ -179,3 +183,30 @@ $("go").onclick = () => {
   _goOrig();
 };
 paintPower();
+
+function applyAdd() {
+  const add = $("mode").value === "add";
+  $("mutualwrap").style.display = add ? "block" : "none";
+  const sp = $("speed");
+  [...sp.options].forEach((o) => {
+    if (add) o.hidden = o.value !== "4,8";
+    else o.hidden = o.value === "4,8" || (o.value === "0,0" && $("mode").value !== "msgs");
+    o.disabled = o.hidden;
+  });
+  if (add && sp.value !== "4,8") sp.value = "4,8";
+  if (!add && sp.value === "4,8") sp.value = "2,4";
+  if (add) {
+    $("sub").textContent = "Keep facebook.com/friends/suggestions open while running";
+    $("limitlbl").textContent = "How many requests to send";
+    $("go").textContent = "Start sending";
+  } else if ($("sub").textContent.indexOf("suggestions") !== -1) {
+    $("sub").textContent = "Keep facebook.com/friends/requests open while running";
+  }
+}
+$("mode").addEventListener("change", () => {
+  applyAdd();
+  if ($("mode").value === "add" && (parseInt($("limit").value, 10) || 0) > 100) $("limit").value = "20";
+  saveSt();
+  refresh();
+});
+applyAdd();
