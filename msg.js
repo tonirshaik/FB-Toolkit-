@@ -44,12 +44,13 @@
       const c = q.top + q.height / 2;
       return c >= top && c <= bottom;
     };
+    const gone_re = /(deleted|unsent|removed) a message|message (was )?(unsent|deleted|removed)|this message (was|has been) (unsent|deleted|removed)|আপনি.*(ডিলিট|আনসেন্ড|মুছে|সরিয়ে)|মেসেজ.*(আনসেন্ড|ডিলিট|মুছে).*(হয়েছে|করেছেন)/i;
     const noise = /^(\d{1,2}:\d{2}(\s?[ap]m)?|sent.*|seen.*|delivered.*|.*\bago|today|yesterday|\d{1,2}\/\d{1,2}\/\d{2,4}.*)$/i;
     const texts = [...sc.querySelectorAll('[dir="auto"]')].filter((e) => {
       if (tried.has(e) || !visible(e) || !inZone(e)) return false;
       if (e.querySelector('[dir="auto"], a') || e.closest("a")) return false;
       const x = (e.innerText || "").trim();
-      return x && !noise.test(x) && !/end-to-end|encrypt/i.test(x);
+      return x && !noise.test(x) && !gone_re.test(x) && !/end-to-end|encrypt/i.test(x);
     });
     const pics = [...sc.querySelectorAll("img, svg")].filter((e) => {
       if (tried.has(e) || !visible(e) || !inZone(e)) return false;
