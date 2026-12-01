@@ -18,12 +18,30 @@
   const visible = (e) => e.offsetParent !== null;
   const firstLine = (e) => ((e.innerText || "").split("\n")[0] || "").trim().toLowerCase();
 
-  function candidates() {
-    return [...root().querySelectorAll('[role="row"]')].filter((r) => {
-      if (tried.has(r) || r.offsetParent === null) return false;
-      if (r.querySelector('a[href*="/t/"]')) return false;
-      return (r.innerText || "").trim().length > 0 || !!r.querySelector("img, video");
+  function findScroller() {
+    let best = null, bh = 0;
+    root().querySelectorAll("*").forEach((e) => {
+      if (e.scrollHeight > e.clientHeight + 50 && e.clientWidth > 250) {
+        const o = getComputedStyle(e).overflowY;
+        if ((o === "auto" || o === "scroll" || o === "overlay") && !e.querySelector('a[href*="/t/"]') && e.scrollHeight > bh) {
+          best = e;
+          bh = e.scrollHeight;
+        }
+      }
     });
+    return best;
+  }
+
+  function candidates() {
+    const sc = findScroller();
+    if (!sc) return [];
+    const texts = [...sc.querySelectorAll('[dir="auto"]')].filter(
+      (e) => !tried.has(e) && visible(e) && (e.innerText || "").trim() && !e.querySelector('[dir="auto"]')
+    );
+    const imgs = [...sc.querySelectorAll("img")].filter(
+      (e) => !tried.has(e) && visible(e) && e.clientWidth >= 100 && e.clientHeight >= 60
+    );
+    return [...texts, ...imgs].sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top);
   }
 
   function hover(el) {
@@ -32,17 +50,18 @@
     );
   }
 
-  function moreBtn(row) {
-    let el = row;
-    for (let i = 0; i < 4 && el; i++) {
-      const b = [...el.querySelectorAll('[role="button"], button, [aria-label]')].find((x) =>
-        MORE_RE.test((x.getAttribute("aria-label") || "").trim())
-      );
-      if (b) return b;
-      el = el.parentElement;
-      if (el && el.querySelectorAll('[role="row"]').length > 1) break;
-    }
-    return null;
+  function moreBtn(el) {
+    const r = el.getBoundingClientRect();
+    const cy = r.top + r.height / 2;
+    let best = null, bd = 1e9;
+    root().querySelectorAll("[aria-label]").forEach((x) => {
+      const l = (x.getAttribute("aria-label") || "").trim();
+      if (!/^(more|more options|see more|options|আরও|আরো|আরও বিকল্প|বিকল্প)$/i.test(l) || !visible(x)) return;
+      const q = x.getBoundingClientRect();
+      const d = Math.abs(q.top + q.height / 2 - cy);
+      if (d < bd) { bd = d; best = x; }
+    });
+    return bd <= Math.max(40, r.height) ? best : null;
   }
 
   function esc() {
@@ -67,8 +86,8 @@
     row.scrollIntoView({ block: "center" });
     let b = null;
     for (let i = 0; i < 3 && !b; i++) {
-      hover(row);
-      [...row.querySelectorAll("div")].slice(0, 6).forEach(hover);
+      let p = row;
+      for (let k = 0; k < 7 && p; k++) { hover(p); p = p.parentElement; }
       await sleep(400);
       b = moreBtn(row);
     }
@@ -134,6 +153,7 @@
     how = howArg === "unsend" ? "unsend" : "remove";
     let empty = 0;
     let fails = 0;
+    let skips = 0;
     while (!stopFlag && state.done < limit) {
       const list = candidates();
       state.found = list.length;
@@ -147,6 +167,12 @@
       empty = 0;
       let r = "fail";
       try { r = await deleteOne(list[0]); } catch (e) { r = "fail"; }
+      if (r === "skip") {
+        skips++;
+        if (skips > 60) { state.msg = "মেসেজের মেনু বোতাম পাওয়া যায়নি, থামানো হয়েছে"; break; }
+      } else {
+        skips = 0;
+      }
       if (r === "ok") {
         state.done++;
         fails = 0;
