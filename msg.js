@@ -46,22 +46,40 @@
 
   function hover(el) {
     ["pointerover", "pointerenter", "mouseover", "mouseenter", "mousemove"].forEach((t) =>
-      el.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true, view: window }))
+      el.dispatchEvent((() => { const q = el.getBoundingClientRect(); return new MouseEvent(t, { bubbles: true, cancelable: true, view: window, clientX: q.left + q.width / 2, clientY: q.top + q.height / 2 }); })())
     );
   }
+
+  let lastLabels = "";
+  const SKIPLBL = /react|reply|emoji|like|forward|sticker|gif|সাড়া|রিঅ্যাক্ট|উত্তর|রিপ্লাই|ফরওয়ার্ড/i;
+  const MORELBL = /^(more|more options|see more|options|আরও|আরো|আরও বিকল্প|বিকল্প)$/i;
 
   function moreBtn(el) {
     const r = el.getBoundingClientRect();
     const cy = r.top + r.height / 2;
-    let best = null, bd = 1e9;
-    root().querySelectorAll("[aria-label]").forEach((x) => {
-      const l = (x.getAttribute("aria-label") || "").trim();
-      if (!/^(more|more options|see more|options|আরও|আরো|আরও বিকল্প|বিকল্প)$/i.test(l) || !visible(x)) return;
+    const cx = r.left + r.width / 2;
+    const sc = findScroller() || root();
+    const band = [...sc.querySelectorAll('[role="button"], button, [aria-label]')].filter((x) => {
+      if (!visible(x)) return false;
       const q = x.getBoundingClientRect();
-      const d = Math.abs(q.top + q.height / 2 - cy);
-      if (d < bd) { bd = d; best = x; }
+      if (q.width < 8 || q.width > 80 || q.height < 8) return false;
+      return Math.abs(q.top + q.height / 2 - cy) <= Math.max(30, r.height / 2 + 10);
     });
-    return bd <= Math.max(40, r.height) ? best : null;
+    lastLabels = band.map((x) => (x.getAttribute("aria-label") || "নামহীন").trim()).slice(0, 8).join(" | ");
+    const named = band.find((x) => MORELBL.test((x.getAttribute("aria-label") || "").trim()));
+    if (named) return named;
+    const rest = band.filter(
+      (x) =>
+        x.matches('[role="button"], button') &&
+        !x.querySelector("img") &&
+        !SKIPLBL.test(x.getAttribute("aria-label") || "") &&
+        !(x.innerText || "").trim()
+    );
+    rest.sort((p, q) => {
+      const a1 = p.getBoundingClientRect(), b1 = q.getBoundingClientRect();
+      return Math.abs(b1.left + b1.width / 2 - cx) - Math.abs(a1.left + a1.width / 2 - cx);
+    });
+    return rest.length ? rest[0] : null;
   }
 
   function esc() {
@@ -108,7 +126,7 @@
       item = rem || uns;
       viaUnsend = !rem && !!uns;
     }
-    if (!item) { esc(); return "fail"; }
+    if (!item) { lastLabels = "মেনু: " + (items.map(firstLine).join(" | ") || "খালি"); esc(); return "fail"; }
     item.click();
     await sleep(900);
 
@@ -169,7 +187,8 @@
       try { r = await deleteOne(list[0]); } catch (e) { r = "fail"; }
       if (r === "skip") {
         skips++;
-        if (skips > 60) { state.msg = "মেসেজের মেনু বোতাম পাওয়া যায়নি, থামানো হয়েছে"; break; }
+        if (skips > 15) { state.msg = "মেনু বোতাম পাওয়া যায়নি। কাছের বোতাম: " + (lastLabels || "কিছুই নেই"); break; }
+        await sleep(400);
       } else {
         skips = 0;
       }
@@ -179,7 +198,7 @@
         await sleep((minS + Math.random() * (maxS - minS)) * 1000);
       } else if (r === "fail") {
         fails++;
-        if (fails >= 5) { state.msg = "৫ বার ধরে মেসেজ ডিলিট হয়নি, থামানো হয়েছে"; break; }
+        if (fails >= 5) { state.msg = "৫ বার ডিলিট হয়নি। " + lastLabels; break; }
         await sleep(800);
       }
       if (autoScroll && list.length < 5) scrollUp();
