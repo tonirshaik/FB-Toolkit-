@@ -49,7 +49,14 @@ $("go").onclick = () => {
   if (!confirm(q2)) return;
   send({ type: "start", limit, min, max, mode: $("mode").value, scroll: $("scroll").checked }, refresh);
 };
-$("stop").onclick = () => send({ type: "stop" }, refresh);
+$("stop").onclick = () => {
+  ["stop", "chat-stop", "msgs-stop"].forEach((ty) => {
+    chrome.tabs.sendMessage(tabId, { type: ty }, () => {
+      void chrome.runtime.lastError;
+    });
+  });
+  setTimeout(refresh, 300);
+};
 
 function applyMode() {
   const sent = $("mode").value === "sent";
@@ -84,3 +91,39 @@ function applyMsgs() {
 }
 $("mode").addEventListener("change", () => { applyMsgs(); refresh(); });
 applyMsgs();
+
+function applySpeed() {
+  const msgs = $("mode").value === "msgs";
+  const o = $("speed").querySelector('option[value="0,0"]');
+  if (o) { o.hidden = !msgs; o.disabled = !msgs; }
+  if (!msgs && $("speed").value === "0,0") $("speed").value = "2,4";
+}
+$("mode").addEventListener("change", applySpeed);
+
+const KEYS = ["mode", "how", "exclude", "limit", "speed", "scroll"];
+function saveSt() {
+  try {
+    const o = {};
+    KEYS.forEach((k) => { o[k] = $(k).type === "checkbox" ? $(k).checked : $(k).value; });
+    localStorage.setItem("frc", JSON.stringify(o));
+  } catch (e) {}
+}
+try {
+  const sv = JSON.parse(localStorage.getItem("frc") || "{}");
+  KEYS.forEach((k) => {
+    if (!(k in sv)) return;
+    const el = $(k);
+    if (el.type === "checkbox") el.checked = !!sv[k];
+    else if (el.tagName === "SELECT") {
+      if ([...el.options].some((x) => x.value === sv[k])) el.value = sv[k];
+    } else el.value = sv[k];
+  });
+} catch (e) {}
+applyMode();
+applyChat();
+applyMsgs();
+applySpeed();
+KEYS.forEach((k) => {
+  $(k).addEventListener("change", saveSt);
+  $(k).addEventListener("input", saveSt);
+});

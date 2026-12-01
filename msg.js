@@ -131,6 +131,17 @@
   }
   const radioText = (r) => (radioBlock(r).innerText || "").toLowerCase();
 
+  async function waitFor(fn, ms) {
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+      let v = null;
+      try { v = fn(); } catch (e) { v = null; }
+      if (v) return v;
+      await sleep(80);
+    }
+    return null;
+  }
+
   async function deleteOne(row) {
     tried.add(row);
     row.scrollIntoView({ block: "center" });
@@ -138,14 +149,15 @@
     for (let i = 0; i < 3 && !b; i++) {
       let p = row;
       for (let k = 0; k < 7 && p; k++) { hover(p); p = p.parentElement; }
-      await sleep(400);
-      b = moreBtn(row);
+      b = await waitFor(() => moreBtn(row), 700);
     }
     if (!b) return "skip";
     b.click();
-    await sleep(700);
 
-    const items = [...document.querySelectorAll('[role="menuitem"]')].filter(visible);
+    const items = (await waitFor(() => {
+      const l = [...document.querySelectorAll('[role="menuitem"]')].filter(visible);
+      return l.length ? l : null;
+    }, 1500)) || [];
     const pick = (labels) => items.find((e) => labels.includes(firstLine(e)));
     const rem = pick(REMOVE_ITEMS);
     const uns = pick(UNSEND_ITEMS);
@@ -160,23 +172,29 @@
     }
     if (!item) { lastLabels = "মেনু: " + (items.map(firstLine).join(" | ") || "খালি"); esc(); return "fail"; }
     item.click();
-    await sleep(900);
 
-    const dl = [...document.querySelectorAll('[role="dialog"]')];
-    const d = dl[dl.length - 1];
+    const d = await waitFor(() => {
+      const dl = [...document.querySelectorAll('[role="dialog"]')].filter(visible);
+      return dl.length ? dl[dl.length - 1] : null;
+    }, 2000);
     if (!d) return "fail";
+    await sleep(150);
 
     const radios = [...d.querySelectorAll('[role="radio"], input[type="radio"]')];
     if (radios.length) {
       const want = how === "unsend" ? KEYS_UNSEND : KEYS_REMOVE;
       const other = how === "unsend" ? KEYS_REMOVE : KEYS_UNSEND;
       const target = radios.find((r) => {
-        const t = radioText(r);
-        return want.some((k) => t.includes(k)) && !other.some((k) => t.includes(k));
+        const x = radioText(r);
+        return want.some((k) => x.includes(k)) && !other.some((k) => x.includes(k));
       });
       if (!target) { esc(); return how === "unsend" ? "skip" : "fail"; }
+      const isOn = (r) => r.getAttribute("aria-checked") === "true" || r.checked === true;
       (target.closest("label") || target).click();
-      await sleep(300);
+      await sleep(150);
+      if (!isOn(target)) { radioBlock(target).click(); await sleep(150); }
+      const known = radios.some((r) => r.hasAttribute("aria-checked") || r.type === "radio");
+      if (known && !isOn(target)) { esc(); return "fail"; }
     } else {
       if (how === "unsend" && !viaUnsend) { esc(); return "skip"; }
       if (how === "remove" && viaUnsend) { esc(); return "fail"; }
@@ -188,8 +206,9 @@
     const ok = btns[btns.length - 1];
     if (!ok) { esc(); return "fail"; }
     ok.click();
-    await sleep(1500);
-    if (document.contains(d)) { esc(); return "fail"; }
+    const gone = await waitFor(() => (!document.contains(d) || !visible(d) ? true : null), 3000);
+    if (!gone) { esc(); return "fail"; }
+    await sleep(250);
     return "ok";
   }
 
