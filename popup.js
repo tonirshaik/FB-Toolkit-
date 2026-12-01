@@ -149,3 +149,33 @@ function paintSt(s) {
   }
   $("stop").textContent = s.running && stopping ? "থামানো হচ্ছে…" : "থামান";
 }
+
+let powerOn = true;
+try { powerOn = localStorage.getItem("frc_on") !== "0"; } catch (e) {}
+function paintPower() {
+  $("pw").style.background = powerOn ? "#2e7d32" : "#bbb";
+  $("knob").style.left = powerOn ? "auto" : "2px";
+  $("knob").style.right = powerOn ? "2px" : "auto";
+  $("pwt").textContent = powerOn ? "চালু" : "বন্ধ";
+  $("pwt").style.color = powerOn ? "#2e7d32" : "#888";
+  $("main").style.opacity = powerOn ? "1" : "0.45";
+  $("main").style.pointerEvents = powerOn ? "auto" : "none";
+}
+$("pw").onclick = () => {
+  powerOn = !powerOn;
+  try { localStorage.setItem("frc_on", powerOn ? "1" : "0"); } catch (e) {}
+  if (!powerOn) {
+    ["stop", "chat-stop", "msgs-stop"].forEach((ty) => {
+      chrome.tabs.sendMessage(tabId, { type: ty }, () => {
+        void chrome.runtime.lastError;
+      });
+    });
+  }
+  paintPower();
+};
+const _goOrig = $("go").onclick;
+$("go").onclick = () => {
+  if (!powerOn) return;
+  _goOrig();
+};
+paintPower();
