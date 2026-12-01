@@ -1,5 +1,8 @@
 const $ = (id) => document.getElementById(id);
 let tabId = null;
+function verb() {
+  return $("mode").value === "sent" ? "ক্যানসেল" : "ডিলিট";
+}
 
 function send(m, cb) {
   chrome.tabs.sendMessage(tabId, m, (res) => {
@@ -12,14 +15,14 @@ function send(m, cb) {
 }
 
 function refresh() {
-  send({ type: "status" }, (s) => {
+  send({ type: "status", mode: $("mode").value }, (s) => {
     $("found").textContent = s.found;
     const pct = s.total ? Math.round((s.done / s.total) * 100) : 0;
     $("fill").style.width = pct + "%";
     $("msg").textContent = s.running
-      ? s.done + " / " + s.total + " ডিলিট হয়েছে"
+      ? s.done + " / " + s.total + " " + verb() + " হয়েছে"
       : s.msg
-      ? s.msg + " (" + s.done + " টি ডিলিট)"
+      ? s.msg + " (" + s.done + " টি " + verb() + ")"
       : "অপেক্ষা";
   });
 }
@@ -33,7 +36,18 @@ chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
 $("go").onclick = () => {
   const limit = parseInt($("limit").value, 10) || 1;
   const [min, max] = $("speed").value.split(",").map(Number);
-  if (!confirm(limit + " টি ফ্রেন্ড রিকুয়েস্ট ডিলিট হবে। নিশ্চিত?")) return;
-  send({ type: "start", limit, min, max }, refresh);
+  const q = $("mode").value === "sent"
+    ? limit + " টি পাঠানো ফ্রেন্ড রিকুয়েস্ট ক্যানসেল হবে। নিশ্চিত?"
+    : limit + " টি ফ্রেন্ড রিকুয়েস্ট ডিলিট হবে। নিশ্চিত?";
+  if (!confirm(q)) return;
+  send({ type: "start", limit, min, max, mode: $("mode").value }, refresh);
 };
 $("stop").onclick = () => send({ type: "stop" }, refresh);
+
+function applyMode() {
+  const sent = $("mode").value === "sent";
+  $("limitlbl").textContent = sent ? "কতগুলো ক্যানসেল করবেন" : "কতগুলো ডিলিট করবেন";
+  $("go").textContent = sent ? "সব ক্যানসেল শুরু" : "সব ডিলিট শুরু";
+}
+$("mode").onchange = () => { applyMode(); refresh(); };
+applyMode();

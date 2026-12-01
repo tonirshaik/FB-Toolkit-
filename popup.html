@@ -16,8 +16,13 @@ button{flex:1;padding:8px;cursor:pointer}
 </style></head><body>
 <h3>ফ্রেন্ড রিকুয়েস্ট ক্লিনার</h3>
 <p class="s">facebook.com/friends/requests পেজ খোলা রেখে চালান</p>
+<label>কোন কাজ করবেন</label>
+<select id="mode">
+<option value="sent">পাঠানো রিকুয়েস্ট ক্যানসেল</option>
+<option value="received">পাওয়া রিকুয়েস্ট ডিলিট</option>
+</select>
 <div class="box"><span>পাওয়া গেছে</span><b id="found">-</b></div>
-<label>কতগুলো ডিলিট করবেন</label>
+<label id="limitlbl">কতগুলো ক্যানসেল করবেন</label>
 <input id="limit" type="number" value="1000" min="1">
 <label>দুই ক্লিকের মাঝে বিরতি</label>
 <select id="speed">

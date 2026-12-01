@@ -2,7 +2,9 @@
   if (window.__frcLoaded) return;
   window.__frcLoaded = true;
 
-  const LABELS = ["delete", "delete request", "মুছুন", "মুছে ফেলুন", "অনুরোধ মুছুন", "অনুরোধ মুছে ফেলুন", "cancel request", "অনুরোধ বাতিল করুন", "অনুরোধ বাতিল"];
+  const LABELS_DELETE = ["delete", "delete request", "মুছুন", "মুছে ফেলুন", "অনুরোধ মুছুন", "অনুরোধ মুছে ফেলুন"];
+  const LABELS_CANCEL = ["cancel request", "অনুরোধ বাতিল করুন", "অনুরোধ বাতিল"];
+  let activeLabels = LABELS_CANCEL;
   const state = { running: false, done: 0, total: 0, found: 0, msg: "" };
   let stopFlag = false;
   const clicked = new WeakSet();
@@ -11,11 +13,12 @@
   function findButtons() {
     return [...document.querySelectorAll('[role="button"]')].filter((b) => {
       const t = (b.innerText || "").trim().toLowerCase();
-      return LABELS.includes(t) && b.offsetParent !== null && !clicked.has(b);
+      return activeLabels.includes(t) && b.offsetParent !== null && !clicked.has(b);
     });
   }
 
-  async function run(limit, minS, maxS) {
+  async function run(limit, minS, maxS, mode) {
+    activeLabels = mode === "sent" ? LABELS_CANCEL : LABELS_DELETE;
     state.running = true;
     state.done = 0;
     state.total = limit;
@@ -51,10 +54,13 @@
 
   chrome.runtime.onMessage.addListener((m, s, reply) => {
     if (m.type === "status") {
-      if (!state.running) state.found = findButtons().length;
+      if (!state.running) {
+        if (m.mode) activeLabels = m.mode === "sent" ? LABELS_CANCEL : LABELS_DELETE;
+        state.found = findButtons().length;
+      }
       reply({ ...state });
     } else if (m.type === "start") {
-      if (!state.running) run(m.limit, m.min, m.max);
+      if (!state.running) run(m.limit, m.min, m.max, m.mode);
       reply({ ok: true });
     } else if (m.type === "stop") {
       stopFlag = true;
