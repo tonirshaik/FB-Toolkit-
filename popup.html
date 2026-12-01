@@ -27,6 +27,7 @@ button{flex:1;padding:10px;cursor:pointer;border-radius:10px;border:1px solid #2
 <option value="received">Delete received requests</option>
 <option value="chat">Delete Messenger chats</option>
 <option value="msgs">Delete messages in open chat</option>
+<option value="unf">Unfollow people (Following list)</option>
 <option value="add">Send friend requests (by mutual friends)</option>
 </select>
 <div class="box"><span>Found</span><b id="found">-</b></div>
@@ -39,6 +40,8 @@ button{flex:1;padding:10px;cursor:pointer;border-radius:10px;border:1px solid #2
 <input id="exclude" type="text" value="Tonir, Wow"></div>
 <div id="mutualwrap" style="display:none"><label>Minimum mutual friends</label>
 <input id="mutual" type="number" value="200" min="1"></div>
+<div id="unfwrap" style="display:none"><label>Names to unfollow (optional, comma-separated)</label>
+<input id="unfnames" type="text" placeholder="Type name"></div>
 <label id="limitlbl">How many to cancel</label>
 <input id="limit" type="number" value="1000" min="1">
 <label>Delay between clicks</label>

@@ -2,13 +2,14 @@ const $ = (id) => document.getElementById(id);
 let tabId = null;
 function verb() {
   const m = $("mode").value;
-  return m === "sent" ? "cancelled" : m === "add" ? "sent" : "deleted";
+  return m === "sent" ? "cancelled" : m === "add" ? "sent" : m === "unf" ? "unfollowed" : "deleted";
 }
 
 function send(m, cb) {
   if ($("mode").value === "chat") m = { ...m, type: "chat-" + m.type, exclude: $("exclude").value };
   if ($("mode").value === "msgs") m = { ...m, type: "msgs-" + m.type, how: $("how").value };
   if ($("mode").value === "add") m = { ...m, type: "add-" + m.type, minMutual: $("mutual").value };
+  if ($("mode").value === "unf") m = { ...m, type: "unf-" + m.type, names: $("unfnames").value };
   chrome.tabs.sendMessage(tabId, m, (res) => {
     if (chrome.runtime.lastError || !res) {
       $("msg").textContent = "Refresh the Facebook page (F5) and reopen this popup";
@@ -51,11 +52,17 @@ $("go").onclick = () => {
   const q2 = $("mode").value === "msgs"
     ? "Up to " + limit + " messages in the open chat will be " + ($("how").value === "unsend" ? "unsent for everyone and cannot be restored" : "removed for you") + ". Are you sure?"
     : q;
-  if ($("mode").value !== "msgs" && !confirm(q2)) return;
+  if ($("mode").value === "unf") {
+    const nm = $("unfnames").value.trim();
+    const qu = nm
+      ? "Unfollow only these people: " + nm + " (up to " + limit + "). Are you sure?"
+      : "Unfollow " + limit + " people from the top of your Following list. Are you sure?";
+    if (!confirm(qu)) return;
+  } else if ($("mode").value !== "msgs" && !confirm(q2)) return;
   send({ type: "start", limit, min, max, mode: $("mode").value, scroll: $("scroll").checked }, refresh);
 };
 $("stop").onclick = () => {
-  ["stop", "chat-stop", "msgs-stop", "add-stop"].forEach((ty) => {
+  ["stop", "chat-stop", "msgs-stop", "add-stop", "unf-stop"].forEach((ty) => {
     chrome.tabs.sendMessage(tabId, { type: ty }, () => {
       void chrome.runtime.lastError;
     });
@@ -107,7 +114,7 @@ function applySpeed() {
 }
 $("mode").addEventListener("change", applySpeed);
 
-const KEYS = ["mode", "how", "exclude", "limit", "speed", "scroll", "mutual"];
+const KEYS = ["mode", "how", "exclude", "limit", "speed", "scroll", "mutual", "unfnames"];
 function saveSt() {
   try {
     const o = {};
@@ -169,7 +176,7 @@ $("pw").onclick = () => {
   powerOn = !powerOn;
   try { localStorage.setItem("frc_on", powerOn ? "1" : "0"); } catch (e) {}
   if (!powerOn) {
-    ["stop", "chat-stop", "msgs-stop", "add-stop"].forEach((ty) => {
+    ["stop", "chat-stop", "msgs-stop", "add-stop", "unf-stop"].forEach((ty) => {
       chrome.tabs.sendMessage(tabId, { type: ty }, () => {
         void chrome.runtime.lastError;
       });
@@ -210,3 +217,15 @@ $("mode").addEventListener("change", () => {
   refresh();
 });
 applyAdd();
+
+function applyUnf() {
+  const u = $("mode").value === "unf";
+  $("unfwrap").style.display = u ? "block" : "none";
+  if (u) {
+    $("sub").textContent = "Keep your Following list open while running";
+    $("limitlbl").textContent = "How many to unfollow";
+    $("go").textContent = "Start unfollowing";
+  }
+}
+$("mode").addEventListener("change", () => { applyUnf(); refresh(); });
+applyUnf();
