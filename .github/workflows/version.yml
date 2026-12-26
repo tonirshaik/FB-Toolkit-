@@ -1,0 +1,41 @@
+name: Auto version
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency:
+  group: auto-version
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Bump version
+        env:
+          MSGS: ${{ toJSON(github.event.commits.*.message) }}
+        run: |
+          python - <<'EOF'
+          import json, os, re
+          msgs = json.loads(os.environ["MSGS"]) or []
+          with open("manifest.json", encoding="utf-8", newline="") as f:
+              s = f.read()
+          m = re.search(r'("version"\s*:\s*")(\d+)\.(\d+)(?:\.(\d+))?(")', s)
+          a, b, c = int(m[2]), int(m[3]), int(m[4] or 0)
+          if any(re.match(r"\w+(\([^)]*\))?!:", x) for x in msgs):
+              a, b, c = a + 1, 0, 0
+          elif any(re.match(r"feat(\([^)]*\))?:", x) for x in msgs):
+              b, c = b + 1, 0
+          else:
+              c += 1
+          v = f"{a}.{b}.{c}"
+          with open("manifest.json", "w", encoding="utf-8", newline="") as f:
+              f.write(s[:m.start()] + m[1] + v + m[5] + s[m.end():])
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore(release): v$(sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' manifest.json)"
+          git pull --rebase
+          git push
