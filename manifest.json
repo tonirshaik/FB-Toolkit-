@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "FB Toolkit",
-  "version": "1.0",
+  "version": "1.0.1",
   "description": "Bulk delete friend requests on your own Facebook account",
   "action": { "default_popup": "popup.html", "default_icon": "icon.png" },
   "icons": { "16": "icon.png", "48": "icon.png", "128": "icon.png" },
